@@ -1,0 +1,275 @@
+// ─── Common ───────────────────────────────────────────────────────────────────
+
+export interface ApiResponse<T = unknown> {
+  code: number
+  data: T
+  msg?: string
+  message?: string
+}
+
+export interface PageResult<T> {
+  pageData: T[]
+  totalRows: number
+  pageNum: number
+  pageSize: number
+}
+
+export interface PageRequest {
+  pageNum?: number
+  pageSize?: number
+}
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+
+export interface CaptchaResponse {
+  captchaId: string
+  captchaImage: string
+}
+
+export interface LoginRequest {
+  username: string
+  password: string
+  captchaId: string
+  captcha: string
+  tenantCode?: string
+}
+
+export interface LoginResponse {
+  token: string
+  userId: number
+  username: string
+  realName: string
+  adminFlag: number
+  tenantId?: number
+  tenantCode?: string
+}
+
+export interface UserInfo extends LoginResponse {}
+
+// ─── User ─────────────────────────────────────────────────────────────────────
+
+export interface SysUser {
+  id: number
+  username: string
+  realName: string
+  email?: string
+  phone?: string
+  status: number
+  adminFlag?: number
+  tenantId?: number
+  organizationId?: number
+  createTime: string
+  roles?: { id: number; roleName: string }[]
+}
+
+export interface UserSearchRequest extends PageRequest {
+  username?: string
+  realName?: string
+  status?: number
+  organizationId?: number
+  tenantId?: number
+  roleId?: number
+}
+
+export interface UserCreateRequest {
+  username: string
+  password: string
+  realName: string
+  email?: string
+  phone?: string
+  status?: number
+  organizationId?: number
+  roleIds?: string[]
+}
+
+export interface UserUpdateRequest {
+  id: number
+  realName: string
+  email?: string
+  phone?: string
+  status?: number
+  organizationId?: number
+  roleIds?: string[]
+}
+
+// ─── Role ─────────────────────────────────────────────────────────────────────
+
+export interface SysRole {
+  id: number
+  roleCode: string
+  roleName: string
+  description?: string
+  status: number
+  roleType?: number      // 1=平台角色 2=租户模板角色
+  featureLevel?: number  // 1=基础版 2=标准版 3=企业版
+  tenantId?: number
+  createTime: string
+}
+
+export interface RoleSearchRequest extends PageRequest {
+  roleName?: string
+  roleCode?: string
+  status?: number
+  tenantId?: number
+}
+
+export interface RoleCreateRequest {
+  roleCode: string        // 大写字母开头，只含大写字母/数字/下划线
+  roleName: string
+  roleType: number        // 1=平台角色 2=租户模板角色（必填，前端按 mode 自动注入）
+  description?: string
+  featureLevel?: number   // 1=基础版 2=标准版 3=企业版（可选）
+  status: number
+  menuIds?: string[]
+}
+
+export interface RoleUpdateRequest {
+  id: number
+  roleCode: string
+  roleName: string
+  roleType?: number
+  description?: string
+  featureLevel?: number
+  status: number
+  menuIds?: string[]
+}
+
+// ─── Menu ─────────────────────────────────────────────────────────────────────
+
+export interface SysMenu {
+  id: number
+  parentId?: number
+  menuName: string
+  menuType: number // 1=目录 2=菜单 3=按钮
+  path?: string
+  icon?: string
+  permission?: string
+  sortOrder: number
+  status: number
+  tenantId?: number
+  children?: SysMenu[]
+}
+
+export interface MenuCreateRequest {
+  parentId?: number
+  menuName: string
+  menuType: number
+  path?: string
+  icon?: string
+  permission?: string
+  sortOrder?: number
+  status?: number
+}
+
+export interface MenuUpdateRequest extends MenuCreateRequest {
+  id: number
+}
+
+// ─── Organization ─────────────────────────────────────────────────────────────
+
+export interface SysOrganization {
+  id: number
+  parentId?: number
+  orgName: string
+  orgCode: string
+  leaderId?: number
+  leaderName?: string
+  sortOrder: number
+  status: number
+  tenantId?: number
+  children?: SysOrganization[]
+}
+
+export interface OrgSearchRequest extends PageRequest {
+  orgName?: string
+  status?: number
+  tenantId?: number
+}
+
+export interface OrgCreateRequest {
+  parentId?: number
+  orgName: string
+  orgCode: string
+  leaderId?: number
+  sortOrder?: number
+  status?: number
+}
+
+export interface OrgUpdateRequest extends OrgCreateRequest {
+  id: number
+}
+
+// ─── Tenant ───────────────────────────────────────────────────────────────────
+
+export interface SysTenant {
+  id: number
+  tenantCode: string
+  tenantName: string    // 管理员登录账号
+  realName?: string     // 学校中文名称
+  contactPhone?: string
+  contactEmail?: string
+  address?: string
+  description?: string
+  status: number        // 0=待激活 1=正常 2=已禁用 3=已过期
+  statusText?: string
+  maxUsers?: number
+  expiredAt?: string
+  activatedAt?: string
+  createTime: string
+}
+
+export interface TenantSearchRequest extends PageRequest {
+  tenantCode?: string
+  tenantName?: string
+  status?: number
+  contactPhone?: string
+}
+
+export interface TenantCreateRequest {
+  tenantCode: string
+  tenantName: string    // 管理员登录账号
+  realName?: string     // 学校中文名称
+  contactPhone?: string
+  contactEmail?: string
+  address?: string
+  description?: string
+  maxUsers?: number
+  expiredAt?: string
+  roleIds: number[]     // 授权给租户的平台角色ID列表（必填）
+}
+
+export interface TenantUpdateRequest {
+  id: number
+  realName?: string
+  contactPhone?: string
+  contactEmail?: string
+  address?: string
+  description?: string
+  maxUsers?: number
+  expiredAt?: string
+}
+
+// ─── Operation Log ────────────────────────────────────────────────────────────
+
+export interface SysOperationLog {
+  id: number
+  userId: number
+  username: string
+  realName?: string
+  operationDesc: string
+  method?: string
+  params?: string
+  result?: string
+  ip?: string
+  duration?: number
+  status?: number
+  tenantId?: number
+  createTime: string
+}
+
+export interface LogSearchRequest extends PageRequest {
+  username?: string
+  operationDesc?: string
+  startTime?: string
+  endTime?: string
+}
