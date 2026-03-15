@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Row, Col, Card, Badge, Tag, Button, Space, Popconfirm,
   message, Empty, Spin, Typography,
+  Drawer, Form, Input, Select, Switch, InputNumber, Divider,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, CheckCircleOutlined,
@@ -9,7 +10,7 @@ import {
 import dayjs from 'dayjs'
 import PageContainer from '@/components/PageContainer'
 import { fileConfigApi } from '@/api/fileConfig'
-import type { SysFileConfig } from '@/types'
+import type { SysFileConfig, MinioStorageConfig } from '@/types'
 
 const { Text } = Typography
 
@@ -36,7 +37,81 @@ export default function FileConfigPage() {
     }
   }, [])
 
+  const [form] = Form.useForm()
+  const [submitting, setSubmitting] = useState(false)
+  const [storageType, setStorageType] = useState<string>('local')
+  const [publicBucket, setPublicBucket] = useState(true)
+
   useEffect(() => { loadList() }, [loadList])
+
+  const handleDrawerClose = () => {
+    setDrawerOpen(false)
+    form.resetFields()
+    setStorageType('local')
+    setPublicBucket(true)
+  }
+
+  const handleDrawerOpen = () => {
+    if (editingRecord) {
+      const type = editingRecord.storageType
+      setStorageType(type)
+      let configFields: Record<string, unknown> = {}
+      try {
+        configFields = JSON.parse(editingRecord.config)
+      } catch {
+        // ignore
+      }
+      if (type === 'minio') {
+        const cfg = configFields as unknown as MinioStorageConfig
+        setPublicBucket(cfg.publicBucket ?? true)
+      }
+      form.setFieldsValue({
+        configName: editingRecord.configName,
+        storageType: type,
+        remark: editingRecord.remark,
+        ...configFields,
+      })
+    } else {
+      setStorageType('local')
+      setPublicBucket(true)
+      form.setFieldsValue({ storageType: 'local' })
+    }
+  }
+
+  const handleSubmit = async () => {
+    try {
+      const values = await form.validateFields()
+      setSubmitting(true)
+      const { configName, storageType: type, remark, ...configFields } = values
+      const cleanConfig = Object.fromEntries(
+        Object.entries(configFields).filter(([, v]) => v !== undefined)
+      )
+      const configJson = JSON.stringify(cleanConfig)
+      if (editingRecord) {
+        await fileConfigApi.update({
+          id: editingRecord.id,
+          configName,
+          config: configJson,
+          remark,
+        })
+        message.success('更新成功')
+      } else {
+        await fileConfigApi.create({
+          configName,
+          storageType: type,
+          config: configJson,
+          remark,
+        })
+        message.success('创建成功')
+      }
+      handleDrawerClose()
+      loadList()
+    } catch {
+      // form validation error
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   const handleActivate = async (id: number) => {
     await fileConfigApi.activate(id)
@@ -166,7 +241,129 @@ export default function FileConfigPage() {
           )}
         </Spin>
 
-        {/* Drawer 占位（Task 4 实现） */}
+        <Drawer
+          title={editingRecord ? '编辑存储配置' : '新建存储配置'}
+          open={drawerOpen}
+          onClose={handleDrawerClose}
+          afterOpenChange={(open) => { if (open) handleDrawerOpen() }}
+          width={480}
+          destroyOnClose
+          footer={
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <Button onClick={handleDrawerClose}>取消</Button>
+              <Button type="primary" loading={submitting} onClick={handleSubmit}>
+                {editingRecord ? '保存' : '创建'}
+              </Button>
+            </div>
+          }
+        >
+          <Form form={form} layout="vertical">
+            <Form.Item
+              name="configName"
+              label="配置名称"
+              rules={[{ required: true, message: '请输入配置名称' }]}
+            >
+              <Input placeholder="如：本地存储、生产MinIO" maxLength={100} />
+            </Form.Item>
+
+            <Form.Item
+              name="storageType"
+              label="存储类型"
+              rules={[{ required: true }]}
+            >
+              <Select
+                disabled={!!editingRecord}
+                onChange={(val) => {
+                  setStorageType(val)
+                  const base = { configName: form.getFieldValue('configName'), storageType: val, remark: form.getFieldValue('remark') }
+                  form.resetFields()
+                  form.setFieldsValue(base)
+                  setPublicBucket(true)
+                }}
+              >
+                <Select.Option value="local">本地存储</Select.Option>
+                <Select.Option value="minio">MinIO</Select.Option>
+              </Select>
+            </Form.Item>
+
+            <Divider style={{ margin: '4px 0 16px' }} />
+
+            {storageType === 'local' && (
+              <>
+                <Form.Item
+                  name="basePath"
+                  label="存储路径（basePath）"
+                  rules={[{ required: true, message: '请输入本地存储路径' }]}
+                  extra="服务器本地目录，如 ./uploads 或 /data/files"
+                >
+                  <Input placeholder="./uploads" />
+                </Form.Item>
+                <Form.Item
+                  name="urlPrefix"
+                  label="访问 URL 前缀（urlPrefix）"
+                  rules={[{ required: true, message: '请输入访问 URL 前缀' }]}
+                  extra="文件访问的 HTTP 前缀，如 http://localhost:8070/system/file/local"
+                >
+                  <Input placeholder="http://localhost:8070/system/file/local" />
+                </Form.Item>
+              </>
+            )}
+
+            {storageType === 'minio' && (
+              <>
+                <Form.Item
+                  name="endpoint"
+                  label="服务端点（endpoint）"
+                  rules={[{ required: true, message: '请输入 MinIO 端点' }]}
+                >
+                  <Input placeholder="http://minio:9000" />
+                </Form.Item>
+                <Form.Item
+                  name="bucket"
+                  label="桶名称（bucket）"
+                  rules={[{ required: true, message: '请输入桶名称' }]}
+                >
+                  <Input placeholder="seer-fitness" />
+                </Form.Item>
+                <Form.Item
+                  name="accessKey"
+                  label="Access Key"
+                  rules={[{ required: true, message: '请输入 accessKey' }]}
+                >
+                  <Input placeholder="minioadmin" />
+                </Form.Item>
+                <Form.Item
+                  name="secretKey"
+                  label="Secret Key"
+                  rules={[{ required: true, message: '请输入 secretKey' }]}
+                >
+                  <Input.Password placeholder="minioadmin" />
+                </Form.Item>
+                <Form.Item name="publicBucket" label="公开桶" valuePropName="checked">
+                  <Switch
+                    checkedChildren="公开" unCheckedChildren="私有"
+                    onChange={(checked) => setPublicBucket(checked)}
+                  />
+                </Form.Item>
+                {!publicBucket && (
+                  <Form.Item
+                    name="presignedExpireSeconds"
+                    label="预签名 URL 有效期（秒）"
+                    rules={[{ required: true, message: '请输入有效期' }]}
+                  >
+                    <InputNumber min={60} max={604800} style={{ width: '100%' }} placeholder="3600" />
+                  </Form.Item>
+                )}
+              </>
+            )}
+
+            <Divider style={{ margin: '4px 0 16px' }} />
+
+            <Form.Item name="remark" label="备注">
+              <Input.TextArea placeholder="配置说明" rows={2} maxLength={500} />
+            </Form.Item>
+          </Form>
+        </Drawer>
       </div>
     </PageContainer>
   )
