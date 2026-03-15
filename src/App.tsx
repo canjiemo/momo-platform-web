@@ -14,6 +14,7 @@ import DictDataPage from '@/pages/system/DictDataPage'
 import OperationLogPage from '@/pages/log/OperationLogPage'
 import JobPage from '@/pages/platform/JobPage'
 import FileConfigPage from '@/pages/platform/FileConfigPage'
+import FilePage from '@/pages/system/FilePage'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn())
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="system/user" element={<UserPage />} />
           <Route path="system/role" element={<RolePage />} />
           <Route path="system/organization" element={<OrganizationPage />} />
+          <Route path="system/file" element={<FilePage />} />
           <Route path="dict/type" element={<DictTypePage />} />
           <Route path="dict/data" element={<DictDataPage />} />
 
