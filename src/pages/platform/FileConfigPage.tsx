@@ -29,6 +29,8 @@ export default function FileConfigPage() {
     try {
       const data = await fileConfigApi.list()
       setList(data)
+    } catch {
+      message.error('加载配置列表失败')
     } finally {
       setLoading(false)
     }
