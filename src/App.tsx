@@ -12,6 +12,7 @@ import PlatformRolePage from '@/pages/platform/PlatformRolePage'
 import DictTypePage from '@/pages/system/DictTypePage'
 import DictDataPage from '@/pages/system/DictDataPage'
 import OperationLogPage from '@/pages/log/OperationLogPage'
+import JobPage from '@/pages/platform/JobPage'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn())
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="platform/menu" element={<MenuPage />} />
           <Route path="platform/user" element={<UserPage />} />
           <Route path="platform/log" element={<OperationLogPage />} />
+          <Route path="platform/job" element={<JobPage />} />
 
           {/* Logs */}
           <Route path="log/operation" element={<OperationLogPage />} />

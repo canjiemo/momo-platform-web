@@ -273,3 +273,63 @@ export interface LogSearchRequest extends PageRequest {
   startTime?: string
   endTime?: string
 }
+
+// ─── Job (定时任务) ────────────────────────────────────────────────────────────
+
+export interface SysJob {
+  id: number
+  jobName: string
+  jobGroup: string
+  handlerName: string
+  cronExpression: string
+  jobParams?: string
+  status: number        // 0=禁用 1=启用
+  remark?: string
+  createTime: string
+  updateTime?: string
+}
+
+export interface JobSearchRequest extends PageRequest {
+  jobName?: string
+  jobGroup?: string
+  handlerName?: string
+  status?: number
+}
+
+export interface JobCreateRequest {
+  jobName: string
+  jobGroup?: string
+  handlerName: string
+  cronExpression: string
+  jobParams?: string
+  status: number
+  remark?: string
+}
+
+export interface JobUpdateRequest extends JobCreateRequest {
+  id: number
+}
+
+// ─── JobLog (执行历史) ─────────────────────────────────────────────────────────
+
+export interface SysJobLog {
+  id: number
+  jobId: number
+  jobName: string
+  handlerName: string
+  triggerType: number   // 0=定时触发 1=手动触发
+  startTime: string
+  endTime?: string
+  durationMs?: number
+  status: number        // 0=失败 1=成功
+  errorMsg?: string
+  operatorId?: number
+}
+
+export interface JobLogSearchRequest extends PageRequest {
+  jobId?: number
+  triggerType?: number
+  status?: number
+  startTimeBegin?: string
+  startTimeEnd?: string
+}
