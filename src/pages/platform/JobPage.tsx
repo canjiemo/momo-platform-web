@@ -21,6 +21,55 @@ import type {
 
 const { RangePicker } = DatePicker
 
+// ─── Cron 快速选择预设 ─────────────────────────────────────────────────────────
+
+const CRON_PRESETS = [
+  {
+    group: '按分钟',
+    items: [
+      { label: '每分钟', value: '0 * * * * ?' },
+      { label: '每5分钟', value: '0 */5 * * * ?' },
+      { label: '每15分钟', value: '0 */15 * * * ?' },
+      { label: '每30分钟', value: '0 */30 * * * ?' },
+    ],
+  },
+  {
+    group: '按小时',
+    items: [
+      { label: '每小时', value: '0 0 * * * ?' },
+      { label: '每2小时', value: '0 0 */2 * * ?' },
+      { label: '每6小时', value: '0 0 */6 * * ?' },
+      { label: '每12小时', value: '0 0 */12 * * ?' },
+    ],
+  },
+  {
+    group: '按天',
+    items: [
+      { label: '每天凌晨', value: '0 0 0 * * ?' },
+      { label: '每天上午9点', value: '0 0 9 * * ?' },
+      { label: '每天中午12点', value: '0 0 12 * * ?' },
+      { label: '每天下午6点', value: '0 0 18 * * ?' },
+    ],
+  },
+  {
+    group: '按周',
+    items: [
+      { label: '每周一凌晨', value: '0 0 0 ? * MON' },
+      { label: '每周一9点', value: '0 0 9 ? * MON' },
+      { label: '工作日9点', value: '0 0 9 ? * MON-FRI' },
+      { label: '每周末凌晨', value: '0 0 0 ? * SAT,SUN' },
+    ],
+  },
+  {
+    group: '按月',
+    items: [
+      { label: '每月1号', value: '0 0 0 1 * ?' },
+      { label: '每月15号', value: '0 0 0 15 * ?' },
+      { label: '每季度首日', value: '0 0 0 1 1,4,7,10 ?' },
+    ],
+  },
+]
+
 // ─── 任务列表 Tab ──────────────────────────────────────────────────────────────
 
 function JobListTab() {
@@ -303,6 +352,31 @@ function JobListTab() {
             extra="6 字段格式：秒 分 时 日 月 周，例如 0 0 9 * * ?"
           >
             <Input placeholder="0 0 9 * * ?" maxLength={50} />
+          </Form.Item>
+
+          {/* 快速选择 */}
+          <Form.Item label="快速选择" style={{ marginTop: -8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {CRON_PRESETS.map(({ group, items }) => (
+                <div key={group} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12, color: '#9ca3af', minWidth: 48, flexShrink: 0 }}>
+                    {group}
+                  </span>
+                  {items.map(({ label, value }) => (
+                    <Tag
+                      key={value}
+                      style={{ cursor: 'pointer', borderRadius: 4, userSelect: 'none' }}
+                      onClick={() => {
+                        editForm.setFieldValue('cronExpression', value)
+                        editForm.validateFields(['cronExpression'])
+                      }}
+                    >
+                      {label}
+                    </Tag>
+                  ))}
+                </div>
+              ))}
+            </div>
           </Form.Item>
 
           <Form.Item name="jobParams" label="任务参数（JSON）">
