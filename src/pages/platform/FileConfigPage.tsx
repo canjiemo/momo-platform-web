@@ -10,11 +10,11 @@ import {
 import dayjs from 'dayjs'
 import PageContainer from '@/components/PageContainer'
 import { fileConfigApi } from '@/api/fileConfig'
-import type { SysFileConfig, MinioStorageConfig } from '@/types'
+import type { SysFileConfig, MinioStorageConfig, StorageType } from '@/types'
 
 const { Text } = Typography
 
-const STORAGE_TYPE_LABELS: Record<string, { label: string; color: string }> = {
+const STORAGE_TYPE_LABELS: Record<StorageType, { label: string; color: string }> = {
   local: { label: '本地存储', color: 'blue' },
   minio: { label: 'MinIO', color: 'orange' },
 }
@@ -39,7 +39,7 @@ export default function FileConfigPage() {
 
   const [form] = Form.useForm()
   const [submitting, setSubmitting] = useState(false)
-  const [storageType, setStorageType] = useState<string>('local')
+  const [storageType, setStorageType] = useState<StorageType>('local')
   const [publicBucket, setPublicBucket] = useState(true)
 
   useEffect(() => { loadList() }, [loadList])
@@ -80,9 +80,14 @@ export default function FileConfigPage() {
   }
 
   const handleSubmit = async () => {
+    let values: Record<string, unknown>
     try {
-      const values = await form.validateFields()
-      setSubmitting(true)
+      values = await form.validateFields()
+    } catch {
+      return // 表单校验失败，Ant Design 已自动标红，无需额外提示
+    }
+    setSubmitting(true)
+    try {
       const { configName, storageType: type, remark, ...configFields } = values
       const cleanConfig = Object.fromEntries(
         Object.entries(configFields).filter(([, v]) => v !== undefined)
@@ -91,39 +96,47 @@ export default function FileConfigPage() {
       if (editingRecord) {
         await fileConfigApi.update({
           id: editingRecord.id,
-          configName,
+          configName: configName as string,
           config: configJson,
-          remark,
+          remark: remark as string | undefined,
         })
         message.success('更新成功')
       } else {
         await fileConfigApi.create({
-          configName,
-          storageType: type,
+          configName: configName as string,
+          storageType: type as StorageType,
           config: configJson,
-          remark,
+          remark: remark as string | undefined,
         })
         message.success('创建成功')
       }
       handleDrawerClose()
       loadList()
     } catch {
-      // form validation error
+      message.error('操作失败，请重试')
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleActivate = async (id: number) => {
-    await fileConfigApi.activate(id)
-    message.success('已激活')
-    loadList()
+    try {
+      await fileConfigApi.activate(id)
+      message.success('已激活')
+      loadList()
+    } catch {
+      message.error('激活失败')
+    }
   }
 
   const handleDelete = async (id: number) => {
-    await fileConfigApi.delete(id)
-    message.success('删除成功')
-    loadList()
+    try {
+      await fileConfigApi.delete(id)
+      message.success('删除成功')
+      loadList()
+    } catch {
+      message.error('删除失败')
+    }
   }
 
   const openCreate = () => {
