@@ -46,6 +46,7 @@ export default function FileConfigPage() {
 
   const handleDrawerClose = () => {
     setDrawerOpen(false)
+    setEditingRecord(null)
     form.resetFields()
     setStorageType('local')
     setPublicBucket(true)
