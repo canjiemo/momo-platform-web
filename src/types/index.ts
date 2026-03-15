@@ -333,3 +333,46 @@ export interface JobLogSearchRequest extends PageRequest {
   startTimeBegin?: string
   startTimeEnd?: string
 }
+
+// ─── FileConfig (存储配置) ─────────────────────────────────────────────────────
+
+export interface SysFileConfigDTO {
+  id: number
+  configName: string
+  storageType: string        // 'local' | 'minio'
+  isActive: number           // 0=未激活 1=已激活
+  config: string             // JSON 字符串，内含存储参数
+  remark?: string
+  createTime: string
+  updateTime?: string
+}
+
+export interface SysFileConfigCreateRequest {
+  configName: string
+  storageType: string
+  config: string             // 序列化后的 JSON 字符串
+  remark?: string
+}
+
+export interface SysFileConfigUpdateRequest {
+  id: number
+  configName?: string
+  config?: string
+  remark?: string
+}
+
+// 本地存储配置字段（config JSON 解析后的结构）
+export interface LocalStorageConfig {
+  basePath: string
+  urlPrefix: string
+}
+
+// MinIO 存储配置字段（config JSON 解析后的结构）
+export interface MinioStorageConfig {
+  endpoint: string
+  bucket: string
+  accessKey: string
+  secretKey: string
+  publicBucket: boolean
+  presignedExpireSeconds: number
+}
