@@ -110,21 +110,21 @@ function JobListTab() {
 
   const columns: ColumnsType<SysJob> = [
     {
-      title: 'TASK NAME',
+      title: '任务名称',
       dataIndex: 'jobName',
       key: 'jobName',
       width: 200,
       render: (text: string) => <span style={{ fontWeight: 500 }}>{text}</span>,
     },
     {
-      title: 'GROUP',
+      title: '任务分组',
       dataIndex: 'jobGroup',
       key: 'jobGroup',
       width: 110,
       render: (text: string) => <Tag style={{ borderRadius: 4 }}>{text}</Tag>,
     },
     {
-      title: 'HANDLER',
+      title: '处理器',
       dataIndex: 'handlerName',
       key: 'handlerName',
       width: 200,
@@ -135,7 +135,7 @@ function JobListTab() {
       ),
     },
     {
-      title: 'CRON',
+      title: 'Cron 表达式',
       dataIndex: 'cronExpression',
       key: 'cronExpression',
       width: 160,
@@ -146,7 +146,7 @@ function JobListTab() {
       ),
     },
     {
-      title: 'STATUS',
+      title: '状态',
       dataIndex: 'status',
       key: 'status',
       width: 90,
@@ -156,20 +156,20 @@ function JobListTab() {
           : <Badge status="default" text="禁用" />,
     },
     {
-      title: 'REMARK',
+      title: '备注',
       dataIndex: 'remark',
       key: 'remark',
       ellipsis: true,
     },
     {
-      title: 'CREATED',
+      title: '创建时间',
       dataIndex: 'createTime',
       key: 'createTime',
       width: 155,
       render: (t: string) => t ? dayjs(t).format('YYYY-MM-DD HH:mm') : '-',
     },
     {
-      title: 'ACTIONS',
+      title: '操作',
       key: 'actions',
       width: 140,
       fixed: 'right',
@@ -365,13 +365,13 @@ function JobLogTab() {
 
   const columns: ColumnsType<SysJobLog> = [
     {
-      title: 'TASK NAME',
+      title: '任务名称',
       dataIndex: 'jobName',
       key: 'jobName',
       width: 200,
     },
     {
-      title: 'HANDLER',
+      title: '处理器',
       dataIndex: 'handlerName',
       key: 'handlerName',
       width: 180,
@@ -382,7 +382,7 @@ function JobLogTab() {
       ),
     },
     {
-      title: 'TRIGGER',
+      title: '触发方式',
       dataIndex: 'triggerType',
       key: 'triggerType',
       width: 110,
@@ -392,21 +392,21 @@ function JobLogTab() {
           : <Tag color="blue">定时触发</Tag>,
     },
     {
-      title: 'START TIME',
+      title: '开始时间',
       dataIndex: 'startTime',
       key: 'startTime',
       width: 165,
       render: (t: string) => dayjs(t).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
-      title: 'DURATION',
+      title: '耗时',
       dataIndex: 'durationMs',
       key: 'durationMs',
       width: 100,
       render: (ms: number) => ms != null ? `${ms} ms` : '-',
     },
     {
-      title: 'STATUS',
+      title: '执行结果',
       dataIndex: 'status',
       key: 'status',
       width: 90,
@@ -416,7 +416,7 @@ function JobLogTab() {
           : <Badge status="error" text="失败" />,
     },
     {
-      title: 'ERROR',
+      title: '错误信息',
       dataIndex: 'errorMsg',
       key: 'errorMsg',
       ellipsis: true,
@@ -424,7 +424,7 @@ function JobLogTab() {
         text ? <span style={{ color: '#ef4444', fontSize: 12 }}>{text}</span> : '-',
     },
     {
-      title: 'ACTIONS',
+      title: '操作',
       key: 'actions',
       width: 80,
       fixed: 'right',
@@ -541,6 +541,8 @@ export default function JobPage() {
     >
       <Tabs
         defaultActiveKey="jobs"
+        style={{ marginTop: -8 }}
+        tabBarStyle={{ marginBottom: 16 }}
         items={[
           {
             key: 'jobs',
