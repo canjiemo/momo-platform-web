@@ -336,10 +336,12 @@ export interface JobLogSearchRequest extends PageRequest {
 
 // ─── FileConfig (存储配置) ─────────────────────────────────────────────────────
 
-export interface SysFileConfigDTO {
+export type StorageType = 'local' | 'minio'
+
+export interface SysFileConfig {
   id: number
   configName: string
-  storageType: string        // 'local' | 'minio'
+  storageType: StorageType
   isActive: number           // 0=未激活 1=已激活
   config: string             // JSON 字符串，内含存储参数
   remark?: string
@@ -349,7 +351,7 @@ export interface SysFileConfigDTO {
 
 export interface SysFileConfigCreateRequest {
   configName: string
-  storageType: string
+  storageType: StorageType
   config: string             // 序列化后的 JSON 字符串
   remark?: string
 }
