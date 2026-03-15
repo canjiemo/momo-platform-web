@@ -615,18 +615,25 @@ export default function JobPage() {
     >
       <Tabs
         defaultActiveKey="jobs"
-        style={{ marginTop: -8 }}
-        tabBarStyle={{ marginBottom: 16 }}
+        tabBarStyle={{ padding: '4px 20px 0', marginBottom: 0 }}
         items={[
           {
             key: 'jobs',
             label: '任务列表',
-            children: <JobListTab />,
+            children: (
+              <div style={{ padding: '16px 20px 20px' }}>
+                <JobListTab />
+              </div>
+            ),
           },
           {
             key: 'logs',
             label: '执行日志',
-            children: <JobLogTab />,
+            children: (
+              <div style={{ padding: '16px 20px 20px' }}>
+                <JobLogTab />
+              </div>
+            ),
           },
         ]}
       />
