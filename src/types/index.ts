@@ -205,7 +205,7 @@ export interface SysTenant {
   id: number
   tenantCode: string
   tenantName: string    // 管理员登录账号
-  realName?: string     // 学校中文名称
+  realName?: string     // 租户名称
   contactPhone?: string
   contactEmail?: string
   address?: string
@@ -228,7 +228,7 @@ export interface TenantSearchRequest extends PageRequest {
 export interface TenantCreateRequest {
   tenantCode: string
   tenantName: string    // 管理员登录账号
-  realName?: string     // 学校中文名称
+  realName?: string     // 租户名称
   contactPhone?: string
   contactEmail?: string
   address?: string
@@ -377,4 +377,24 @@ export interface MinioStorageConfig {
   secretKey: string
   publicBucket: boolean
   presignedExpireSeconds: number
+}
+
+// ─── File (文件管理) ───────────────────────────────────────────────────────────
+
+export interface SysFileDTO {
+  id: number
+  fileName: string       // 原始文件名
+  fileKey: string        // 存储 key
+  fileUrl: string        // 访问 URL
+  fileSize: number       // 字节数
+  contentType: string    // MIME 类型（如 image/png）
+  storageType: string    // 'local' | 'minio'
+  bizType: string        // 业务类型
+  bizId?: string         // 业务关联 ID
+  createTime: string
+}
+
+export interface FileSearchRequest extends PageRequest {
+  bizType?: string
+  bizId?: string
 }
