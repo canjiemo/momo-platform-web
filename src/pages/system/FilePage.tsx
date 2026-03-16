@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Table, Button, Space, Tag, Form, Input, Select,
   Popconfirm, message, Modal, Upload, Image, Tooltip,
@@ -52,6 +52,8 @@ export default function FilePage() {
   const { loading, data, pagination, search, reload } = useTablePage<SysFileDTO, FileSearchRequest>(
     fileApi.search,
   )
+
+  useEffect(() => { reload() }, [])
 
   const handleSearch = () => {
     search(searchForm.getFieldsValue())

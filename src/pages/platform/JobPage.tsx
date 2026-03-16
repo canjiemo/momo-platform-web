@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Table, Button, Space, Tag, Modal, Form, Input, Select,
   Popconfirm, message, Tabs, Tooltip, Badge, Descriptions, DatePicker,
@@ -82,6 +82,8 @@ function JobListTab() {
   const { loading, data, pagination, search, reload } = useTablePage<SysJob, JobSearchRequest>(
     jobApi.search,
   )
+
+  useEffect(() => { reload() }, [])
 
   const handleSearch = () => {
     search(searchForm.getFieldsValue())

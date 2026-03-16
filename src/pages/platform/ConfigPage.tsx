@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Table, Button, Space, Tag, Form, Input,
   Popconfirm, message, Modal, Tooltip, Typography,
@@ -26,6 +26,8 @@ export default function ConfigPage() {
   const { loading, data, pagination, search, reload } = useTablePage<SysConfigDTO, SysConfigQueryParam>(
     configApi.search,
   )
+
+  useEffect(() => { reload() }, [])
 
   const handleSearch = () => search(searchForm.getFieldsValue())
   const handleReset = () => { searchForm.resetFields(); search({}) }
