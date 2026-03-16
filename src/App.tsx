@@ -14,6 +14,7 @@ import DictDataPage from '@/pages/system/DictDataPage'
 import OperationLogPage from '@/pages/log/OperationLogPage'
 import JobPage from '@/pages/platform/JobPage'
 import FileConfigPage from '@/pages/platform/FileConfigPage'
+import ConfigPage from '@/pages/platform/ConfigPage'
 import FilePage from '@/pages/system/FilePage'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="platform/log" element={<OperationLogPage />} />
           <Route path="platform/job" element={<JobPage />} />
           <Route path="platform/file-config" element={<FileConfigPage />} />
+          <Route path="platform/config" element={<ConfigPage />} />
 
           {/* Logs */}
           <Route path="log/operation" element={<OperationLogPage />} />

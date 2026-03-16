@@ -398,3 +398,36 @@ export interface FileSearchRequest extends PageRequest {
   bizType?: string
   bizId?: string
 }
+
+// ─── SysConfig (系统配置) ──────────────────────────────────────────────────────
+
+export interface SysConfigDTO {
+  id: number
+  configKey: string
+  configValue?: string
+  configName: string
+  configType?: number
+  remark?: string
+  updateBy?: string
+  updateTime?: string
+}
+
+export interface SysConfigQueryParam extends PageRequest {
+  configKey?: string
+  configName?: string
+  configType?: number
+}
+
+export interface SysConfigCreateRequest {
+  configKey: string
+  configValue?: string
+  configName: string
+  remark?: string
+}
+
+export interface SysConfigUpdateRequest {
+  id: number
+  configValue?: string
+  configName?: string
+  remark?: string
+}
