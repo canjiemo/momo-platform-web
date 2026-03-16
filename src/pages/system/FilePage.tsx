@@ -94,7 +94,7 @@ export default function FilePage() {
     try {
       const values = await uploadForm.validateFields()
       setUploading(true)
-      await fileApi.upload(uploadFile, values.bizType, values.bizId || undefined)
+      await fileApi.upload(uploadFile, values.bizType)
       message.success('上传成功')
       setUploadOpen(false)
       uploadForm.resetFields()
@@ -209,9 +209,6 @@ export default function FilePage() {
                 options={BIZ_TYPE_OPTIONS}
               />
             </Form.Item>
-            <Form.Item name="bizId">
-              <Input placeholder="业务 ID" allowClear style={{ width: 140 }} />
-            </Form.Item>
             <Form.Item>
               <Space>
                 <Button type="primary" onClick={handleSearch}>查询</Button>
@@ -276,9 +273,6 @@ export default function FilePage() {
               rules={[{ required: true, message: '请选择业务类型' }]}
             >
               <Select options={BIZ_TYPE_OPTIONS} />
-            </Form.Item>
-            <Form.Item name="bizId" label="业务 ID（可选）">
-              <Input placeholder="关联的业务记录 ID" />
             </Form.Item>
             <Form.Item label="选择文件" required>
               <Upload.Dragger

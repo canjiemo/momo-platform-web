@@ -390,13 +390,11 @@ export interface SysFileDTO {
   contentType: string    // MIME 类型（如 image/png）
   storageType: string    // 'local' | 'minio'
   bizType: string        // 业务类型
-  bizId?: string         // 业务关联 ID
   createTime: string
 }
 
 export interface FileSearchRequest extends PageRequest {
   bizType?: string
-  bizId?: string
 }
 
 // ─── SysConfig (系统配置) ──────────────────────────────────────────────────────
@@ -430,4 +428,94 @@ export interface SysConfigUpdateRequest {
   configValue?: string
   configName?: string
   remark?: string
+}
+
+// ─── AI Provider Config ────────────────────────────────────────────────────────
+
+export interface AiProviderConfig {
+  id?: number
+  configName: string
+  provider: string           // 'ollama'
+  chatModel: string
+  embedModel: string
+  baseUrl: string
+  apiKey?: string
+  isActive?: number          // 0=未激活 1=已激活
+  config?: string
+  remark?: string
+  createTime?: string
+  updateTime?: string
+}
+
+// ─── AI Catalog ────────────────────────────────────────────────────────────────
+
+export interface AiTableCatalog {
+  id?: number
+  tableName: string
+  displayName?: string
+  description?: string
+  isEnabled?: number         // 0=禁用 1=启用
+  sortOrder?: number
+}
+
+export interface AiFieldCatalog {
+  id?: number
+  tableId?: number
+  tableName?: string
+  fieldName: string
+  fieldType?: string
+  displayName?: string
+  description?: string
+  isEnabled?: number
+  sortOrder?: number
+}
+
+export interface AiTableCatalogDTO extends AiTableCatalog {
+  fields?: AiFieldCatalog[]
+}
+
+// ─── AI Query ──────────────────────────────────────────────────────────────────
+
+export interface AiQueryRequest {
+  sessionId: string
+  question: string
+}
+
+export interface AiTableData {
+  columns: string[]
+  rows: any[][]
+}
+
+export interface AiChartConfig {
+  type: 'bar' | 'line' | 'pie' | 'none'
+  xField: string
+  yField: string
+}
+
+export interface AiQueryResponse {
+  sessionId: string
+  summary?: string
+  table?: AiTableData | null
+  chart?: AiChartConfig | null
+}
+
+// 会话（后端持久化）
+export interface AiSessionDTO {
+  id: number
+  sessionId: string
+  title: string
+  createTime: string
+  updateTime: string
+}
+
+// POST /system/ai/query 立即返回
+export interface AiQueryTaskResponse {
+  taskId: string
+}
+
+// GET /system/ai/query/result/{taskId} 轮询返回
+export interface AiTaskResult {
+  status: 'PENDING' | 'DONE' | 'FAILED'
+  result?: AiQueryResponse
+  errorMsg?: string
 }

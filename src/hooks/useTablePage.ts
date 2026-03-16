@@ -14,7 +14,7 @@ export function useTablePage<TData, TParams extends object>(
   fetchFn: (params: TParams) => Promise<PageResult<TData>>,
   options: UseTablePageOptions<TParams> = {},
 ) {
-  const { defaultParams = {}, defaultPageSize = 20 } = options
+  const { defaultParams = {}, defaultPageSize = 10 } = options
 
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<TData[]>([])
