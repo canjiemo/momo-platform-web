@@ -8,6 +8,7 @@ import type {
   AiTableCatalogDTO,
   AiFieldCatalog,
   AiTableCatalog,
+  AiConversationPageResult,
 } from '@/types'
 
 export const aiApi = {
@@ -33,8 +34,8 @@ export const aiApi = {
   queryResult: (taskId: string): Promise<AiTaskResult> =>
     request.get(`/system/ai/query/result/${taskId}`),
 
-  history: (sessionId: string): Promise<any[]> =>
-    request.get(`/system/ai/conversation/${sessionId}`),
+  historyPage: (sessionId: string, cursor?: number, size = 20): Promise<AiConversationPageResult> =>
+    request.get(`/system/ai/conversation/${sessionId}`, { params: { cursor, size } }),
 
   // ── Provider Config ────────────────────────────────────────────────────────
   listProviders: (): Promise<AiProviderConfig[]> =>

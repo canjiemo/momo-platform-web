@@ -3,7 +3,7 @@ import { Button, Input, Table, message as antMessage, Spin } from 'antd'
 import {
   SendOutlined, PlusOutlined, RobotOutlined, DeleteOutlined,
   BarChartOutlined, TableOutlined, ThunderboltOutlined,
-  MessageOutlined, StopOutlined,
+  MessageOutlined, StopOutlined, HistoryOutlined,
 } from '@ant-design/icons'
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -235,6 +235,9 @@ export default function DashboardPage() {
   const [activeId, setActiveId] = useState<string | null>(null)   // sessionId (string)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [loadingMessages, setLoadingMessages] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [cursorId, setCursorId] = useState<number | null>(null)   // 当前已加载的最旧消息 id
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -270,17 +273,39 @@ export default function DashboardPage() {
   const fetchMessages = async (sessionId: string) => {
     setLoadingMessages(true)
     setMessages([])
+    setHasMore(false)
+    setCursorId(null)
     try {
-      const history = await aiApi.history(sessionId)
-      setMessages(history.map((conv: any) => ({
+      const res = await aiApi.historyPage(sessionId)
+      setMessages(res.messages.map(conv => ({
         id: String(conv.id),
-        role: conv.role as 'user' | 'assistant',
-        content: conv.content ?? '',
+        role: conv.role,
+        content: conv.content,
       })))
+      setHasMore(res.hasMore)
+      setCursorId(res.nextCursor)
     } catch { /* handled */ } finally {
       setLoadingMessages(false)
     }
   }
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!activeId || cursorId === null || loadingMore) return
+    setLoadingMore(true)
+    try {
+      const res = await aiApi.historyPage(activeId, cursorId)
+      const older = res.messages.map(conv => ({
+        id: String(conv.id),
+        role: conv.role,
+        content: conv.content,
+      }))
+      setMessages(prev => [...older, ...prev])
+      setHasMore(res.hasMore)
+      setCursorId(res.nextCursor)
+    } catch { /* handled */ } finally {
+      setLoadingMore(false)
+    }
+  }, [activeId, cursorId, loadingMore])
 
   const createSession = useCallback(async () => {
     try {
@@ -562,6 +587,23 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div style={{ maxWidth: 860, margin: '0 auto' }}>
+              {/* 加载更多历史消息 */}
+              {hasMore && (
+                <div style={{ textAlign: 'center', marginBottom: 20 }}>
+                  <Button
+                    size="small"
+                    icon={<HistoryOutlined />}
+                    loading={loadingMore}
+                    onClick={loadOlderMessages}
+                    style={{
+                      color: '#9ca3af', borderColor: '#e5e7eb',
+                      fontSize: 12, borderRadius: 20,
+                    }}
+                  >
+                    加载更多历史消息
+                  </Button>
+                </div>
+              )}
               {messages.map(msg =>
                 msg.role === 'user' ? (
                   <div key={msg.id} style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 24 }}>

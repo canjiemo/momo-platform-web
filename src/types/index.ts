@@ -519,3 +519,16 @@ export interface AiTaskResult {
   result?: AiQueryResponse
   errorMsg?: string
 }
+
+// GET /system/ai/conversation/{sessionId}?cursor=&size= 游标分页
+export interface AiConversationItem {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface AiConversationPageResult {
+  messages: AiConversationItem[]
+  hasMore: boolean
+  nextCursor: number | null
+}
