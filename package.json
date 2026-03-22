@@ -1,5 +1,5 @@
 {
-  "name": "seer-fitness-edu-web",
+  "name": "momo-platform-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -16,6 +16,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.24.0",
+    "recharts": "^3.8.0",
     "zustand": "^4.5.4"
   },
   "devDependencies": {

@@ -182,7 +182,7 @@ export default function MainLayout() {
           <div className="sider-logo-icon">⚡</div>
           {!collapsed && (
             <div className="sider-logo-text">
-              <div className="sider-logo-title">Seer Platform</div>
+              <div className="sider-logo-title">MoMo Platform</div>
               <div className="sider-logo-sub">开发基础平台</div>
             </div>
           )}

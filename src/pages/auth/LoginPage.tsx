@@ -113,8 +113,8 @@ export default function LoginPage() {
         <div className="login-brand">
           <div className="login-brand-icon">⚡</div>
           <div className="login-brand-text">
-            <div className="login-brand-title">先知智慧体育</div>
-            <div className="login-brand-sub">SEER FITNESS EDU</div>
+            <div className="login-brand-title">MoMo</div>
+            <div className="login-brand-sub">基础开发平台</div>
           </div>
         </div>
 
@@ -218,7 +218,7 @@ export default function LoginPage() {
             color: 'rgba(255,255,255,0.25)',
           }}
         >
-          © 2026 先知智慧体育 · 校园管理系统
+          © 2026 MoMo · 基础开发平台
         </div>
       </div>
     </div>

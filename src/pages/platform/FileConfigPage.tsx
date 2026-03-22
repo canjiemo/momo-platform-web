@@ -337,7 +337,7 @@ export default function FileConfigPage() {
                   label="桶名称（bucket）"
                   rules={[{ required: true, message: '请输入桶名称' }]}
                 >
-                  <Input placeholder="seer-fitness" />
+                  <Input placeholder="momo-platform" />
                 </Form.Item>
                 <Form.Item
                   name="accessKey"

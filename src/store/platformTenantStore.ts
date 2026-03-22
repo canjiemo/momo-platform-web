@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export interface TenantOption {
   id: number
-  name: string  // realName（学校名）或 tenantCode
+  name: string  // realName（租户名）或 tenantCode
   code: string  // tenantCode
 }
 

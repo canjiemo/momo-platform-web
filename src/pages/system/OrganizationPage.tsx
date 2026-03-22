@@ -144,7 +144,7 @@ export default function OrganizationPage() {
   return (
     <PageContainer
       title="组织管理"
-      subtitle="管理学校部门和组织架构"
+      subtitle="管理部门和组织架构"
       extra={
         <Space>
           <Button icon={<ReloadOutlined />} onClick={() => loadData(tenantId)} disabled={isAllMode}>刷新</Button>

@@ -182,7 +182,7 @@ export default function TenantPage() {
       ),
     },
     {
-      title: '学校名称',
+      title: '租户名称',
       dataIndex: 'realName',
       key: 'realName',
       width: 180,
@@ -247,7 +247,7 @@ export default function TenantPage() {
   return (
     <PageContainer
       title="租户管理"
-      subtitle="管理平台租户（学校）"
+      subtitle="管理平台租户"
       extra={
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
           新增租户
@@ -361,8 +361,8 @@ export default function TenantPage() {
             />
           </Form.Item>
 
-          <Form.Item name="realName" label="学校名称">
-            <Input placeholder="如：某某实验小学" />
+          <Form.Item name="realName" label="租户名称">
+            <Input placeholder="如：某某健身机构" />
           </Form.Item>
 
           <Space style={{ width: '100%' }} size={12}>
@@ -384,7 +384,7 @@ export default function TenantPage() {
             </Form.Item>
           </Space>
 
-          <Form.Item name="address" label="学校地址" style={{ marginTop: 12 }}>
+          <Form.Item name="address" label="租户地址" style={{ marginTop: 12 }}>
             <Input placeholder="详细地址（可选）" />
           </Form.Item>
 
