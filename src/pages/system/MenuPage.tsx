@@ -9,7 +9,6 @@ import {
   InputNumber,
   Space,
   Popconfirm,
-  message,
   Tag,
   TreeSelect,
 } from 'antd'
@@ -95,7 +94,6 @@ export default function MenuPage() {
 
   const handleDelete = async (id: number) => {
     await menuApi.delete(id)
-    message.success('删除成功')
     loadData()
   }
 
@@ -105,10 +103,8 @@ export default function MenuPage() {
     try {
       if (editingMenu) {
         await menuApi.update({ id: editingMenu.id, ...values })
-        message.success('更新成功')
       } else {
         await menuApi.create(values as MenuCreateRequest)
-        message.success('创建成功')
       }
       setModalOpen(false)
       loadData()
@@ -182,7 +178,7 @@ export default function MenuPage() {
         loading={loading}
         pagination={false}
         expandable={{ defaultExpandAllRows: true }}
-        scroll={{ x: 900 }}
+        scroll={{ x: 'max-content' }}
         style={{ padding: '4px' }}
       />
 

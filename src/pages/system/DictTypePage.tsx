@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select, InputNumber,
-  Space, Popconfirm, message, Drawer, Tag,
+  Space, Popconfirm, Drawer, Tag,
 } from 'antd'
 import {
   PlusOutlined, SearchOutlined, ReloadOutlined,
@@ -64,7 +64,6 @@ function DictDataDrawer({
 
   const handleDelete = async (id: number) => {
     await dictApi.deleteData([id])
-    message.success('删除成功')
     loadData()
   }
 
@@ -74,10 +73,8 @@ function DictDataDrawer({
     try {
       if (editingData) {
         await dictApi.updateData({ id: editingData.id, ...values })
-        message.success('更新成功')
       } else {
         await dictApi.createData(values)
-        message.success('创建成功')
       }
       setModalOpen(false)
       loadData()
@@ -223,7 +220,6 @@ export default function DictPage() {
 
   const handleDelete = async (id: number) => {
     await dictApi.deleteType([id])
-    message.success('删除成功')
     reload()
   }
 
@@ -233,10 +229,8 @@ export default function DictPage() {
     try {
       if (editingType) {
         await dictApi.updateType({ id: editingType.id, ...values })
-        message.success('更新成功')
       } else {
         await dictApi.createType(values)
-        message.success('创建成功')
       }
       setModalOpen(false)
       reload()
@@ -332,7 +326,7 @@ export default function DictPage() {
         rowKey="id"
         loading={loading}
         pagination={pagination}
-        scroll={{ x: 900 }}
+        scroll={{ x: 'max-content' }}
       />
 
       {/* Create/Edit Modal */}

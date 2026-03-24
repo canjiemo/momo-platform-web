@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Button, Drawer, Form, Input, Select, Popconfirm, Tag, message, Spin, Tooltip,
+  Button, Drawer, Form, Input, Select, Popconfirm, Tag, Spin, Tooltip,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, ThunderboltOutlined,
@@ -32,8 +32,6 @@ export default function AiProviderPage() {
     try {
       const list = await aiApi.listProviders()
       setConfigs(list)
-    } catch {
-      message.error('加载配置列表失败')
     } finally {
       setLoading(false)
     }
@@ -78,10 +76,8 @@ export default function AiProviderPage() {
     try {
       if (editing) {
         await aiApi.updateProvider({ ...values, id: editing.id })
-        message.success('更新成功')
       } else {
         await aiApi.createProvider(values)
-        message.success('创建成功')
       }
       closeDrawer()
       loadList()
@@ -93,19 +89,13 @@ export default function AiProviderPage() {
   }
 
   const handleActivate = async (cfg: AiProviderConfig) => {
-    try {
-      await aiApi.activateProvider(cfg.id!)
-      message.success(`已激活「${cfg.configName}」`)
-      loadList()
-    } catch { /* handled */ }
+    await aiApi.activateProvider(cfg.id!)
+    loadList()
   }
 
   const handleDelete = async (cfg: AiProviderConfig) => {
-    try {
-      await aiApi.deleteProvider(cfg.id!)
-      message.success('已删除')
-      loadList()
-    } catch { /* handled */ }
+    await aiApi.deleteProvider(cfg.id!)
+    loadList()
   }
 
   if (loading) {

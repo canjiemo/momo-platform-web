@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Table, Button, Space, Tag, Form, Input,
-  Popconfirm, message, Modal, Tooltip, Typography,
+  Popconfirm, Modal, Tooltip, Typography,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined,
@@ -55,10 +55,8 @@ export default function ConfigPage() {
       setSubmitting(true)
       if (editingId) {
         await configApi.update({ id: editingId, ...values })
-        message.success('更新成功')
       } else {
         await configApi.create(values)
-        message.success('创建成功')
       }
       setModalOpen(false)
       reload()
@@ -70,22 +68,14 @@ export default function ConfigPage() {
   }
 
   const handleDelete = async (id: number) => {
-    try {
-      await configApi.delete(id)
-      message.success('删除成功')
-      reload()
-    } catch {
-      message.error('删除失败')
-    }
+    await configApi.delete(id)
+    reload()
   }
 
   const handleRefreshAll = async () => {
     setRefreshing(true)
     try {
       await configApi.refresh()
-      message.success('缓存已刷新')
-    } catch {
-      message.error('刷新失败')
     } finally {
       setRefreshing(false)
     }
@@ -152,14 +142,7 @@ export default function ConfigPage() {
             <Button
               type="text" size="small" icon={<ReloadOutlined />}
               style={{ color: '#6366f1' }}
-              onClick={async () => {
-                try {
-                  await configApi.refresh(record.configKey)
-                  message.success(`「${record.configKey}」缓存已刷新`)
-                } catch {
-                  message.error('刷新失败')
-                }
-              }}
+              onClick={() => configApi.refresh(record.configKey)}
             />
           </Tooltip>
           <Tooltip title="删除">
@@ -208,7 +191,7 @@ export default function ConfigPage() {
           loading={loading}
           pagination={pagination}
           rowKey="id"
-          scroll={{ x: 1000 }}
+          scroll={{ x: 'max-content' }}
           size="middle"
         />
 

@@ -31,8 +31,6 @@ export default function AiCatalogPage() {
     try {
       const list = await aiApi.listTables()
       setTables(list)
-    } catch {
-      message.error('加载表目录失败')
     } finally {
       setLoadingTables(false)
     }
@@ -45,8 +43,6 @@ export default function AiCatalogPage() {
     try {
       const list = await aiApi.listFields(table.id)
       setFields(list)
-    } catch {
-      message.error('加载字段列表失败')
     } finally {
       setLoadingFields(false)
     }
@@ -100,11 +96,7 @@ export default function AiCatalogPage() {
 
     setRefreshing(true)
     try {
-      const res = await aiApi.refreshFields(ids)
-      const scope = checkedKeys.length > 0
-        ? `已选 ${checkedKeys.length} 张表`
-        : `全部 ${ids.length} 张表`
-      message.success(`刷新完成（${scope}），新增字段 ${res.added} 个`)
+      await aiApi.refreshFields(ids)
       setCheckedKeys([])
       // 若当前有选中的表，刷新其字段列表
       if (selectedTable?.id && ids.includes(selectedTable.id)) {
@@ -121,8 +113,6 @@ export default function AiCatalogPage() {
       const result = await aiApi.scanDatabase()
       setScanResult(result)
       setScanModalOpen(true)
-    } catch {
-      message.error('扫描失败')
     } finally {
       setScanning(false)
     }
@@ -132,8 +122,7 @@ export default function AiCatalogPage() {
     setSyncing(true)
     try {
       await aiApi.syncVectors()
-      message.success('向量同步完成')
-    } catch { /* handled */ } finally {
+    } finally {
       setSyncing(false)
     }
   }
@@ -143,7 +132,6 @@ export default function AiCatalogPage() {
     setSavingIds(prev => new Set(prev).add(key))
     try {
       await aiApi.saveTable({ id: t.id, tableName: t.tableName, displayName: t.displayName, isEnabled: 1 })
-      message.success(`已保存「${t.tableName}」`)
       setScanResult(prev => prev.map(x =>
         x.tableName === t.tableName ? { ...x, id: -1 } : x
       ))

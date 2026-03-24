@@ -9,7 +9,6 @@ import {
   Select,
   Space,
   Popconfirm,
-  message,
   DatePicker,
   Divider,
   Tag,
@@ -99,17 +98,14 @@ export default function TenantPage() {
 
   const handleDelete = async (id: number) => {
     await tenantApi.delete(id)
-    message.success('删除成功')
     reload()
   }
 
   const handleToggleStatus = async (tenant: SysTenant) => {
     if (tenant.status === 1) {
       await tenantApi.disable(tenant.id)
-      message.success('已禁用')
     } else {
       await tenantApi.enable(tenant.id)
-      message.success('已启用')
     }
     reload()
   }
@@ -133,7 +129,6 @@ export default function TenantPage() {
           tenantApi.update(payload),
           tenantApi.assignRoles(editingTenant.id, values.roleIds ?? []),
         ])
-        message.success('更新成功')
       } else {
         const payload: TenantCreateRequest = {
           tenantCode: values.tenantCode,
@@ -148,7 +143,6 @@ export default function TenantPage() {
           roleIds: values.roleIds,
         }
         await tenantApi.create(payload)
-        message.success('租户创建成功')
       }
       setModalOpen(false)
       reload()
@@ -284,7 +278,7 @@ export default function TenantPage() {
         rowKey="id"
         loading={loading}
         pagination={pagination}
-        scroll={{ x: 1200 }}
+        scroll={{ x: 'max-content' }}
       />
 
       <Modal

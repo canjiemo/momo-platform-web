@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select,
-  InputNumber, Space, Popconfirm, message, TreeSelect, Empty,
+  InputNumber, Space, Popconfirm, TreeSelect, Empty,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons'
 import { organizationApi } from '@/api/organization'
@@ -86,7 +86,6 @@ export default function OrganizationPage() {
 
   const handleDelete = async (id: number) => {
     await organizationApi.delete(id)
-    message.success('删除成功')
     loadData(tenantId)
   }
 
@@ -96,10 +95,8 @@ export default function OrganizationPage() {
     try {
       if (editingOrg) {
         await organizationApi.update({ id: editingOrg.id, ...values })
-        message.success('更新成功')
       } else {
         await organizationApi.create(values as OrgCreateRequest)
-        message.success('创建成功')
       }
       setModalOpen(false)
       loadData(tenantId)
@@ -176,7 +173,7 @@ export default function OrganizationPage() {
           loading={loading}
           pagination={false}
           expandable={{ defaultExpandAllRows: true }}
-          scroll={{ x: 800 }}
+          scroll={{ x: 'max-content' }}
         />
       )}
 

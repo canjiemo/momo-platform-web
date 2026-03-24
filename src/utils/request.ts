@@ -28,6 +28,14 @@ request.interceptors.response.use(
     // If the backend wraps with {code, data, message}
     if (data && typeof data === 'object' && 'code' in data) {
       if (data.code === 200 || data.code === 0) {
+        // Auto-show backend success message for mutations (exclude search/query endpoints)
+        const method = response.config.method?.toLowerCase()
+        const url = response.config.url ?? ''
+        const isMutation = method === 'post' || method === 'put' || method === 'delete'
+        const isQuery = /\/(search|login|captcha|query)($|\/)/.test(url)
+        if (isMutation && !isQuery && (data as any).msg) {
+          message.success((data as any).msg)
+        }
         return data.data as any
       }
       // Business error — 兼容 msg / message 两种字段名

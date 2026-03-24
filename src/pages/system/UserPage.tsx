@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select,
-  Space, Popconfirm, message, Row, Col,
+  Space, Popconfirm, Row, Col,
 } from 'antd'
 import {
   PlusOutlined, SearchOutlined, ReloadOutlined,
@@ -70,13 +70,11 @@ export default function UserPage() {
 
   const handleDelete = async (id: number) => {
     await userApi.delete([id])
-    message.success('删除成功')
     reload()
   }
 
   const handleResetPassword = async (id: number) => {
     await userApi.initPassword(id)
-    message.success('密码已重置为默认密码')
   }
 
   const handleSubmit = async () => {
@@ -91,7 +89,6 @@ export default function UserPage() {
           roleIds: values.roleIds,
         }
         await userApi.update(payload)
-        message.success('更新成功')
       } else {
         const payload: UserCreateRequest = {
           username: values.username,
@@ -101,7 +98,6 @@ export default function UserPage() {
           roleIds: values.roleIds,
         }
         await userApi.create(payload)
-        message.success('创建成功')
       }
       setModalOpen(false)
       reload()
@@ -200,7 +196,7 @@ export default function UserPage() {
         rowKey="id"
         loading={loading}
         pagination={pagination}
-        scroll={{ x: 700 }}
+        scroll={{ x: 'max-content' }}
       />
 
       <Modal

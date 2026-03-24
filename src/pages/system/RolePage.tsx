@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
   Table, Button, Modal, Form, Input, Select,
-  Space, Popconfirm, message, Tree, Drawer, Tag,
+  Space, Popconfirm, Tree, Drawer, Tag,
 } from 'antd'
 import {
   PlusOutlined, SearchOutlined, ReloadOutlined,
@@ -117,7 +117,6 @@ export default function RolePage() {
 
   const handleDelete = async (id: number) => {
     await roleApi.delete([id])
-    message.success('删除成功')
     reload()
   }
 
@@ -135,7 +134,6 @@ export default function RolePage() {
           roleType: 2,
         }
         await roleApi.update(payload)
-        message.success('更新成功')
       } else {
         const payload: RoleCreateRequest = {
           roleCode: values.roleCode,
@@ -145,7 +143,6 @@ export default function RolePage() {
           roleType: 2,
         }
         await roleApi.create(payload)
-        message.success('创建成功')
       }
       setModalOpen(false)
       reload()
@@ -171,7 +168,6 @@ export default function RolePage() {
     setMenuAssigning(true)
     try {
       await roleApi.assignMenus(assigningRole.id, checkedKeys)
-      message.success('权限分配成功')
       setMenuModalOpen(false)
     } finally {
       setMenuAssigning(false)
@@ -288,7 +284,7 @@ export default function RolePage() {
         rowKey="id"
         loading={loading}
         pagination={pagination}
-        scroll={{ x: isReadOnly ? 1000 : 860 }}
+        scroll={{ x: 'max-content' }}
         size="middle"
       />
 

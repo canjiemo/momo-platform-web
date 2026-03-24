@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   Row, Col, Card, Badge, Tag, Button, Space, Popconfirm,
-  message, Empty, Spin, Typography,
+  Empty, Spin, Typography,
   Drawer, Form, Input, Select, Switch, InputNumber, Divider,
 } from 'antd'
 import {
@@ -30,8 +30,6 @@ export default function FileConfigPage() {
     try {
       const data = await fileConfigApi.list()
       setList(data)
-    } catch {
-      message.error('加载配置列表失败')
     } finally {
       setLoading(false)
     }
@@ -100,7 +98,6 @@ export default function FileConfigPage() {
           config: configJson,
           remark: remark as string | undefined,
         })
-        message.success('更新成功')
       } else {
         await fileConfigApi.create({
           configName: configName as string,
@@ -108,35 +105,22 @@ export default function FileConfigPage() {
           config: configJson,
           remark: remark as string | undefined,
         })
-        message.success('创建成功')
       }
       handleDrawerClose()
       loadList()
-    } catch {
-      message.error('操作失败，请重试')
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleActivate = async (id: number) => {
-    try {
-      await fileConfigApi.activate(id)
-      message.success('已激活')
-      loadList()
-    } catch {
-      message.error('激活失败')
-    }
+    await fileConfigApi.activate(id)
+    loadList()
   }
 
   const handleDelete = async (id: number) => {
-    try {
-      await fileConfigApi.delete(id)
-      message.success('删除成功')
-      loadList()
-    } catch {
-      message.error('删除失败')
-    }
+    await fileConfigApi.delete(id)
+    loadList()
   }
 
   const openCreate = () => {

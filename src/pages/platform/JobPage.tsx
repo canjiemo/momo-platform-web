@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   Table, Button, Space, Tag, Modal, Form, Input, Select,
-  Popconfirm, message, Tabs, Tooltip, Badge, Descriptions, DatePicker,
+  Popconfirm, Tabs, Tooltip, Badge, Descriptions, DatePicker,
 } from 'antd'
 import {
   PlusOutlined, EditOutlined, DeleteOutlined,
@@ -122,11 +122,9 @@ function JobListTab() {
       if (editingId) {
         const req: JobUpdateRequest = { id: editingId, ...values }
         await jobApi.update(req)
-        message.success('更新成功')
       } else {
         const req: JobCreateRequest = values
         await jobApi.create(req)
-        message.success('创建成功')
       }
       setModalOpen(false)
       reload()
@@ -139,24 +137,20 @@ function JobListTab() {
 
   const handleDelete = async (id: number) => {
     await jobApi.delete(id)
-    message.success('删除成功')
     reload()
   }
 
   const handleToggleStatus = async (record: SysJob) => {
     if (record.status === 1) {
       await jobApi.disable(record.id)
-      message.success('已禁用')
     } else {
       await jobApi.enable(record.id)
-      message.success('已启用')
     }
     reload()
   }
 
   const handleTrigger = async (record: SysJob) => {
     await jobApi.trigger(record.id)
-    message.success(`任务「${record.jobName}」已手动触发`)
   }
 
   const columns: ColumnsType<SysJob> = [
@@ -306,7 +300,7 @@ function JobListTab() {
         loading={loading}
         pagination={pagination}
         rowKey="id"
-        scroll={{ x: 1100 }}
+        scroll={{ x: 'max-content' }}
         size="middle"
       />
 
@@ -550,7 +544,7 @@ function JobLogTab() {
         loading={loading}
         pagination={pagination}
         rowKey="id"
-        scroll={{ x: 1050 }}
+        scroll={{ x: 'max-content' }}
         size="middle"
       />
 

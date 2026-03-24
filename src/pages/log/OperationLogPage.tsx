@@ -6,7 +6,6 @@ import {
   Input,
   Space,
   Popconfirm,
-  message,
   Modal,
   Descriptions,
   Tag,
@@ -47,7 +46,6 @@ export default function OperationLogPage() {
 
   const handleDelete = async (ids: number[]) => {
     await logApi.delete(ids)
-    message.success('删除成功')
     setSelectedRowKeys([])
     reload()
   }
@@ -168,7 +166,7 @@ export default function OperationLogPage() {
           selectedRowKeys,
           onChange: (keys) => setSelectedRowKeys(keys as number[]),
         }}
-        scroll={{ x: 900 }}
+        scroll={{ x: 'max-content' }}
       />
 
       {/* Detail Modal */}

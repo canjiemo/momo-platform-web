@@ -65,13 +65,8 @@ export default function FilePage() {
   }
 
   const handleDelete = async (id: number) => {
-    try {
-      await fileApi.delete(id)
-      message.success('删除成功')
-      reload()
-    } catch {
-      message.error('删除失败')
-    }
+    await fileApi.delete(id)
+    reload()
   }
 
   const handleCopy = (url: string) => {
@@ -95,13 +90,10 @@ export default function FilePage() {
       const values = await uploadForm.validateFields()
       setUploading(true)
       await fileApi.upload(uploadFile, values.bizType)
-      message.success('上传成功')
       setUploadOpen(false)
       uploadForm.resetFields()
       setUploadFile(null)
       reload()
-    } catch {
-      message.error('上传失败')
     } finally {
       setUploading(false)
     }
@@ -231,7 +223,7 @@ export default function FilePage() {
           loading={loading}
           pagination={pagination}
           rowKey="id"
-          scroll={{ x: 900 }}
+          scroll={{ x: 'max-content' }}
           size="middle"
         />
 
