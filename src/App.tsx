@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import { getFirstMenuPath } from '@/utils/menuHelper'
 import MainLayout from '@/layouts/MainLayout'
 import LoginPage from '@/pages/auth/LoginPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
@@ -18,11 +19,24 @@ import ConfigPage from '@/pages/platform/ConfigPage'
 import FilePage from '@/pages/system/FilePage'
 import AiProviderPage from '@/pages/platform/AiProviderPage'
 import AiCatalogPage from '@/pages/platform/AiCatalogPage'
+import ProductPage from '@/pages/product/ProductPage'
+import OrderPage from '@/pages/order/OrderPage'
+import CustomerPage from '@/pages/customer/CustomerPage'
+import SalespersonPage from '@/pages/salesperson/SalespersonPage'
+import CommissionPage from '@/pages/commission/CommissionPage'
+import CommissionConfigPage from '@/pages/commission/CommissionConfigPage'
+import WithdrawalPage from '@/pages/withdrawal/WithdrawalPage'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn())
   if (!isLoggedIn) return <Navigate to="/login" replace />
   return <>{children}</>
+}
+
+function DefaultRedirect() {
+  const userMenus = useAuthStore((s) => s.userMenus)
+  const firstPath = getFirstMenuPath(userMenus)
+  return <Navigate to={firstPath ?? '/dashboard'} replace />
 }
 
 export default function App() {
@@ -39,7 +53,7 @@ export default function App() {
             </RequireAuth>
           }
         >
-          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route index element={<DefaultRedirect />} />
           <Route path="dashboard" element={<DashboardPage />} />
 
           {/* System */}
@@ -62,11 +76,30 @@ export default function App() {
           <Route path="platform/ai/provider" element={<AiProviderPage />} />
           <Route path="platform/ai/catalog" element={<AiCatalogPage />} />
 
+          {/* Product */}
+          <Route path="product/list" element={<ProductPage />} />
+
+          {/* Order */}
+          <Route path="order" element={<OrderPage />} />
+
+          {/* Customer */}
+          <Route path="customer" element={<CustomerPage />} />
+
+          {/* Salesperson */}
+          <Route path="salesperson" element={<SalespersonPage />} />
+
+          {/* Commission */}
+          <Route path="commission" element={<CommissionPage />} />
+          <Route path="commission-config" element={<CommissionConfigPage />} />
+
+          {/* Withdrawal */}
+          <Route path="withdrawal" element={<WithdrawalPage />} />
+
           {/* Logs */}
           <Route path="log/operation" element={<OperationLogPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<DefaultRedirect />} />
       </Routes>
     </BrowserRouter>
   )

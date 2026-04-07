@@ -371,12 +371,13 @@ export interface LocalStorageConfig {
 
 // MinIO 存储配置字段（config JSON 解析后的结构）
 export interface MinioStorageConfig {
-  endpoint: string
+  endpoint: string          // 内网地址，应用服务器上传用
   bucket: string
   accessKey: string
   secretKey: string
-  publicBucket: boolean
-  presignedExpireSeconds: number
+  publicUrl?: string        // 外网访问地址，为空时回退到 endpoint
+  publicBucket?: boolean    // 默认 true
+  presignedExpireSeconds?: number  // 默认 3600，仅私有桶生效
 }
 
 // ─── File (文件管理) ───────────────────────────────────────────────────────────
@@ -531,4 +532,327 @@ export interface AiConversationPageResult {
   messages: AiConversationItem[]
   hasMore: boolean
   nextCursor: number | null
+}
+
+// ─── 商品模块 ─────────────────────────────────────────────────────────────────
+
+export interface BizProduct {
+  id: number
+  title: string
+  subtitle?: string
+  sku?: string
+  price: number
+  category?: string
+  categoryDesc?: string
+  locationList?: string[]
+  coverFileId?: number
+  coverFileUrl?: string
+  introduction?: string
+  commissionAmount: number
+  enableCustomCommission: number
+  promoterCommissionRate?: number
+  closerCommissionRate?: number
+  status: number
+  statusDesc?: string
+  createTime: string
+  introImages?: ProductIntroImageDTO[]
+}
+
+export interface ProductIntroImageDTO {
+  id: number
+  fileId: number
+  sortOrder: number
+  fileUrl?: string
+}
+
+export interface ProductSearchRequest extends PageRequest {
+  keyword?: string
+  category?: string
+  status?: number
+}
+
+export interface ProductCreateRequest {
+  title: string
+  subtitle?: string
+  sku?: string
+  commissionAmount: number
+  price: number
+  category?: string
+  locationList?: string[]
+  coverFileId?: number
+  introduction?: string
+  introImageFileIds?: number[]
+  enableCustomCommission?: number
+  promoterCommissionRate?: number
+  closerCommissionRate?: number
+}
+
+export interface ProductUpdateRequest extends ProductCreateRequest {
+  id: number
+}
+
+export interface FlowStepDTO {
+  id: number
+  productId: number
+  title: string
+  description?: string
+  images: string[]   // 步骤图片 URL 列表
+  requireSms: number
+  sortOrder: number
+  createTime: string
+}
+
+export interface FlowStepCreateRequest {
+  productId: number
+  title: string
+  description?: string
+  fileIds?: number[]   // 多图，不传=无图
+  requireSms?: number
+}
+
+export interface FlowStepUpdateRequest {
+  id: number
+  title?: string
+  description?: string
+  fileIds?: number[]   // 不传=不改图；[]= 清空；有值=替换
+  requireSms?: number
+}
+
+export interface SysRegion {
+  id: number
+  parentId: number
+  name: string
+  code?: string
+  level: number
+  sortOrder: number
+}
+
+// ─── CommissionConfig ─────────────────────────────────────────────────────────
+
+export interface CommissionConfigDTO {
+  closerRate: number
+  promoterRate: number
+  referralExpireDays: number
+}
+
+export interface CommissionRateSaveRequest {
+  closerRate: number
+  promoterRate: number
+}
+
+export interface CommissionReferralSaveRequest {
+  referralExpireDays: number
+}
+
+// ─── Withdrawal ──────────────────────────────────────────────────────────────
+
+export interface WithdrawalDTO {
+  id: number
+  salespersonId: number
+  userId: number
+  salespersonCode: string
+  realName: string
+  amount: number
+  paymentMethod: number
+  paymentMethodDesc: string   // @MyDict(type="withdrawal_payment_method") 自动生成
+  status: number
+  statusDesc: string          // @MyDict(type="withdrawal_status") 自动生成
+  rejectReason?: string
+  reviewerName?: string
+  reviewedAt?: string
+  createTime: string
+}
+
+export interface WithdrawalQueryParam extends PageRequest {
+  keyword?: string
+  status?: number
+  paymentMethod?: number
+}
+
+export interface WithdrawalTrendDTO {
+  date: string
+  amount: number
+}
+
+export interface WithdrawalStatsDTO {
+  todayApprovedAmount: number
+  todayApprovedCount: number
+  pendingAmount: number
+  pendingCount: number
+  trend: WithdrawalTrendDTO[]
+}
+
+export interface WithdrawalReviewRequest {
+  ids: number[]
+  rejectReason?: string
+}
+
+export interface WithdrawalApplyRequest {
+  salespersonId: number
+  amount: number
+  paymentMethod?: number
+}
+
+// ─── Commission ──────────────────────────────────────────────────────────────
+
+export interface CommissionOverviewDTO {
+  totalCommission: number
+  monthGrowthRate: number | null
+  withdrawableCommission: number
+  withdrawableRate: number | null
+  pendingCommission: number
+  withdrawnCommission: number
+}
+
+export interface CommissionTrendDTO {
+  date: string
+  commission: number
+}
+
+export interface CommissionRankingDTO {
+  rank: number
+  realName: string
+  commission: number
+}
+
+export interface CommissionDetailDTO {
+  orderNo: string
+  salespersonName: string
+  commissionType: number
+  commissionTypeDesc: string    // @MyDict(type="commission_type") 编译期自动生成
+  commissionAmount: number
+  commissionStatus: number
+  commissionStatusDesc: string  // @MyDict(type="commission_withdraw_status") 编译期自动生成
+  createTime: string
+}
+
+export interface CommissionDetailQueryParam extends PageRequest {
+  salespersonName?: string
+  orderNo?: string
+  commissionType?: number
+  commissionStatus?: number
+}
+
+// ─── Salesperson ─────────────────────────────────────────────────────────────
+
+export interface SalespersonDTO {
+  id: number
+  salespersonCode: string
+  realName: string
+  phone: string
+  wechatOpenid?: string
+  status: number
+  statusDesc: string              // @MyDict(type="salesperson_status") 编译期自动生成
+  promoterSalespersonId?: number
+  promoterName?: string
+  totalCommission: number
+  withdrawnCommission: number
+  pendingCommission: number
+  createTime: string
+}
+
+export interface SalespersonQueryParam extends PageRequest {
+  keyword?: string
+  promoterSalespersonId?: number
+  status?: number
+}
+
+export interface SalespersonCreateRequest {
+  realName: string
+  phone?: string
+  wechatOpenid?: string
+  promoterSalespersonId?: number
+}
+
+export interface SalespersonUpdateRequest {
+  id: number
+  promoterSalespersonId?: number
+}
+
+export interface SalespersonStatsDTO {
+  totalCount: number
+  activeCount: number
+  activeRate: number
+  countGrowthRate: number
+  avgCommission: number
+  commissionGrowthRate: number
+}
+
+// ─── Customer ────────────────────────────────────────────────────────────────
+
+export interface CustomerDTO {
+  id: number
+  realName: string
+  phone: string
+  level: string
+  levelDesc: string   // @MyDict(type="customer_level") 编译期自动生成
+  salespersonId?: number
+  salespersonName?: string
+  createTime: string
+}
+
+export interface CustomerQueryParam extends PageRequest {
+  realName?: string
+  phone?: string
+  startTime?: string
+  endTime?: string
+}
+
+export interface CustomerCreateRequest {
+  realName: string
+  phone: string
+  level?: string
+  salespersonId?: number
+}
+
+export interface CustomerUpdateRequest {
+  id: number
+  realName?: string
+  phone?: string
+  level?: string
+  salespersonId?: number
+}
+
+export interface CustomerStatsDTO {
+  monthCount: number
+  growthRate: number
+}
+
+// ─── Order ────────────────────────────────────────────────────────────────────
+
+export interface BizOrder {
+  id: number
+  orderNo: string
+  productId: number
+  productTitle: string
+  customerName: string
+  customerPhone: string
+  amount: number
+  closerUserId: number
+  closerUserName: string
+  closerCommissionRate: number
+  closerCommission: number
+  promoterUserId?: number
+  promoterUserName?: string
+  promoterCommissionRate?: number
+  promoterCommission?: number
+  totalCommission: number
+  commissionStatus: number
+  commissionStatusDesc?: string
+  createTime: string
+}
+
+export interface OrderQueryParam extends PageRequest {
+  keyword?: string
+  productId?: number
+  closerUserId?: number
+  commissionStatus?: number
+  startTime?: string
+  endTime?: string
+}
+
+export interface OrderStatsDTO {
+  todayCount: number
+  todaySales: number
+  pendingCommission: number
 }

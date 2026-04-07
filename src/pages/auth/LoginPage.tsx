@@ -5,7 +5,9 @@ import { UserOutlined, LockOutlined, SafetyOutlined, BankOutlined } from '@ant-d
 import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
 import { useAuthStore } from '@/store/authStore'
+import { useDictStore } from '@/store/dictStore'
 import type { CaptchaResponse } from '@/types'
+import { getFirstMenuPath } from '@/utils/menuHelper'
 
 interface LoginFormValues {
   username: string
@@ -21,11 +23,15 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [showTenant, setShowTenant] = useState(false)
   const navigate = useNavigate()
-  const { setAuth, setUserMenus, isLoggedIn } = useAuthStore()
+  const { setAuth, setUserMenus, isLoggedIn, userMenus } = useAuthStore()
+  const loadAllDicts = useDictStore((s) => s.loadAll)
 
   // Redirect if already logged in
   useEffect(() => {
-    if (isLoggedIn()) navigate('/dashboard', { replace: true })
+    if (isLoggedIn()) {
+      const firstPath = getFirstMenuPath(userMenus)
+      navigate(firstPath ?? '/dashboard', { replace: true })
+    }
   }, [])
 
   const fetchCaptcha = useCallback(async () => {
@@ -63,8 +69,10 @@ export default function LoginPage() {
       ])
       setAuth(res.token, { ...res, ...profile })
       setUserMenus(userMenus)
+      await loadAllDicts()
       message.success(`欢迎回来，${profile.realName || profile.username || values.username}`)
-      navigate('/dashboard', { replace: true })
+      const firstPath = getFirstMenuPath(userMenus)
+      navigate(firstPath ?? '/dashboard', { replace: true })
     } catch {
       fetchCaptcha()
       form.setFieldValue('captcha', '')
@@ -113,8 +121,8 @@ export default function LoginPage() {
         <div className="login-brand">
           <div className="login-brand-icon">⚡</div>
           <div className="login-brand-text">
-            <div className="login-brand-title">MoMo</div>
-            <div className="login-brand-sub">基础开发平台</div>
+            <div className="login-brand-title">Anan Shop</div>
+            <div className="login-brand-sub">推广平台</div>
           </div>
         </div>
 
@@ -218,7 +226,7 @@ export default function LoginPage() {
             color: 'rgba(255,255,255,0.25)',
           }}
         >
-          © 2026 MoMo · 基础开发平台
+          © 2026 Anan Shop · 推广平台
         </div>
       </div>
     </div>

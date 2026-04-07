@@ -337,6 +337,13 @@ export default function FileConfigPage() {
                 >
                   <Input.Password placeholder="minioadmin" />
                 </Form.Item>
+                <Form.Item
+                  name="publicUrl"
+                  label="外网访问地址（publicUrl）"
+                  extra="前端展示图片用的外网地址，如 https://oss.example.com。留空则回退到 endpoint"
+                >
+                  <Input placeholder="https://oss.example.com" />
+                </Form.Item>
                 <Form.Item name="publicBucket" label="公开桶" valuePropName="checked">
                   <Switch
                     checkedChildren="公开" unCheckedChildren="私有"
