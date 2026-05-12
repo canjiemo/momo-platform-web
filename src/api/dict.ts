@@ -68,7 +68,4 @@ export const dictApi = {
 
   deleteData: (ids: number[]): Promise<void> =>
     request.post('/system/dict-data/delete', { ids }),
-
-  all: (): Promise<Record<string, SysDictData[]>> =>
-    request.get('/system/dict-data/all'),
 }

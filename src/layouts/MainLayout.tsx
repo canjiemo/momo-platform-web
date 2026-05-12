@@ -8,11 +8,10 @@ import {
   MenuUnfoldOutlined,
   AppstoreOutlined,
   LockOutlined,
-
+  RobotOutlined,
 } from '@ant-design/icons'
 import * as AntIcons from '@ant-design/icons'
 import { useAuthStore } from '@/store/authStore'
-import { useDictStore } from '@/store/dictStore'
 import { authApi } from '@/api/auth'
 import { userApi } from '@/api/user'
 import { message } from 'antd'
@@ -92,7 +91,6 @@ export default function MainLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const { userInfo, userMenus, logout, setAuth, setUserMenus } = useAuthStore()
-  const { loaded: dictsLoaded, loadAll: loadAllDicts } = useDictStore()
 
   // 刷新页面时重新拉取用户信息和菜单（userMenus 不持久化，刷新后会丢失）
   useEffect(() => {
@@ -108,14 +106,12 @@ export default function MainLayout() {
           logout()
         })
     }
-    if (!dictsLoaded) {
-      loadAllDicts()
-    }
   }, [])
 
   // 组合菜单：固定仪表盘 + 后端菜单 + 超管平台区块
   const backendItems = convertMenus(userMenus)
   const allMenuItems: NonNullable<MenuProps['items']> = [
+    { key: '/dashboard', icon: <RobotOutlined />, label: 'AI 助手' },
     ...backendItems,
   ]
 
@@ -186,8 +182,8 @@ export default function MainLayout() {
           <div className="sider-logo-icon">⚡</div>
           {!collapsed && (
             <div className="sider-logo-text">
-              <div className="sider-logo-title">Anan Shop</div>
-              <div className="sider-logo-sub">推广平台</div>
+              <div className="sider-logo-title">MoMo Platform</div>
+              <div className="sider-logo-sub">开发基础平台</div>
             </div>
           )}
         </div>
