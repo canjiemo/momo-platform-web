@@ -11,6 +11,9 @@ export const fileApi = {
   delete: (id: number): Promise<void> =>
     request.post(`/system/file/delete/${id}`),
 
+  batchDelete: (ids: number[]): Promise<number> =>
+    request.post('/system/file/delete-batch', { ids }),
+
   upload: (file: File, bizType: string): Promise<SysFileDTO> => {
     const formData = new FormData()
     formData.append('file', file)

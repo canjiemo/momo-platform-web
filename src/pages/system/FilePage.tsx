@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import type { Key } from 'react'
 import {
   Table, Button, Space, Tag, Form, Input, Select,
   Popconfirm, message, Modal, Upload, Image, Tooltip,
@@ -48,6 +49,8 @@ export default function FilePage() {
   const [uploadFile, setUploadFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [previewVisible, setPreviewVisible] = useState(false)
+  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
+  const [batchDeleting, setBatchDeleting] = useState(false)
 
   const { loading, data, pagination, search, reload } = useTablePage<SysFileDTO, FileSearchRequest>(
     fileApi.search,
@@ -66,7 +69,21 @@ export default function FilePage() {
 
   const handleDelete = async (id: number) => {
     await fileApi.delete(id)
+    setSelectedRowKeys((keys) => keys.filter((k) => k !== id))
     reload()
+  }
+
+  const handleBatchDelete = async () => {
+    if (selectedRowKeys.length === 0) return
+    setBatchDeleting(true)
+    try {
+      const count = await fileApi.batchDelete(selectedRowKeys.map(Number))
+      message.success(`已删除 ${count} 个文件`)
+      setSelectedRowKeys([])
+      reload()
+    } finally {
+      setBatchDeleting(false)
+    }
   }
 
   const handleCopy = (url: string) => {
@@ -208,12 +225,27 @@ export default function FilePage() {
               </Space>
             </Form.Item>
           </Form>
-          <Button
-            type="primary" icon={<UploadOutlined />}
-            onClick={() => setUploadOpen(true)}
-          >
-            上传文件
-          </Button>
+          <Space>
+            <Popconfirm
+              title={`确定删除选中的 ${selectedRowKeys.length} 个文件？`}
+              onConfirm={handleBatchDelete}
+              disabled={selectedRowKeys.length === 0}
+            >
+              <Button
+                danger icon={<DeleteOutlined />}
+                disabled={selectedRowKeys.length === 0}
+                loading={batchDeleting}
+              >
+                批量删除{selectedRowKeys.length > 0 && ` (${selectedRowKeys.length})`}
+              </Button>
+            </Popconfirm>
+            <Button
+              type="primary" icon={<UploadOutlined />}
+              onClick={() => setUploadOpen(true)}
+            >
+              上传文件
+            </Button>
+          </Space>
         </div>
 
         {/* 文件列表 */}
@@ -223,6 +255,10 @@ export default function FilePage() {
           loading={loading}
           pagination={pagination}
           rowKey="id"
+          rowSelection={{
+            selectedRowKeys,
+            onChange: setSelectedRowKeys,
+          }}
           scroll={{ x: 'max-content' }}
           size="middle"
         />

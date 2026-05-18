@@ -8,7 +8,7 @@ import {
   MenuUnfoldOutlined,
   AppstoreOutlined,
   LockOutlined,
-  RobotOutlined,
+  HomeOutlined,
 } from '@ant-design/icons'
 import * as AntIcons from '@ant-design/icons'
 import { useAuthStore } from '@/store/authStore'
@@ -49,14 +49,11 @@ function extractLabelMap(menus: SysMenu[], map: Record<string, string> = {}): Re
 
 // ─── 面包屑固定映射（平台管理区块不走后端菜单）────────────────────────────
 const staticLabelMap: Record<string, string> = {
-  '/dashboard': 'AI 数据助手',
+  '/dashboard': '首页',
   '/platform': '平台管理',
   '/platform/tenant': '租户管理',
   '/platform/user': '平台用户',
   '/platform/log': '操作日志',
-  '/platform/ai': 'AI 配置',
-  '/platform/ai/provider': 'AI 提供者',
-  '/platform/ai/catalog': '数据目录',
 }
 
 function buildBreadcrumb(pathname: string, labelMap: Record<string, string>) {
@@ -111,7 +108,7 @@ export default function MainLayout() {
   // 组合菜单：固定仪表盘 + 后端菜单 + 超管平台区块
   const backendItems = convertMenus(userMenus)
   const allMenuItems: NonNullable<MenuProps['items']> = [
-    { key: '/dashboard', icon: <RobotOutlined />, label: 'AI 助手' },
+    { key: '/dashboard', icon: <HomeOutlined />, label: '首页' },
     ...backendItems,
   ]
 

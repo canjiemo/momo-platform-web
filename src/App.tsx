@@ -16,8 +16,6 @@ import JobPage from '@/pages/platform/JobPage'
 import FileConfigPage from '@/pages/platform/FileConfigPage'
 import ConfigPage from '@/pages/platform/ConfigPage'
 import FilePage from '@/pages/system/FilePage'
-import AiProviderPage from '@/pages/platform/AiProviderPage'
-import AiCatalogPage from '@/pages/platform/AiCatalogPage'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn())
@@ -59,8 +57,6 @@ export default function App() {
           <Route path="platform/job" element={<JobPage />} />
           <Route path="platform/file-config" element={<FileConfigPage />} />
           <Route path="platform/config" element={<ConfigPage />} />
-          <Route path="platform/ai/provider" element={<AiProviderPage />} />
-          <Route path="platform/ai/catalog" element={<AiCatalogPage />} />
 
           {/* Logs */}
           <Route path="log/operation" element={<OperationLogPage />} />
